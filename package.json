@@ -1,0 +1,20 @@
+{
+  "name": "stockpulse-root",
+  "version": "1.0.0",
+  "description": "StockPulse Multi-Tenant Inventory Platform Root Workspace",
+  "private": true,
+  "scripts": {
+    "install:backend": "cd backend && npm install --legacy-peer-deps",
+    "install:frontend": "cd frontend && npm install --legacy-peer-deps",
+    "install-all": "npm run install:backend && npm run install:frontend",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "npm run install-all && npx -y concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

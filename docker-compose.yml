@@ -1,0 +1,68 @@
+services:
+  # Database Service
+  mongodb:
+    image: mongo:6.0
+    container_name: stockpulse-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - stockpulse-network
+    restart: always
+
+  # Redis Cluster / Cache Adapter & Message Queue Broker
+  redis:
+    image: redis:7.0-alpine
+    container_name: stockpulse-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - stockpulse-network
+    restart: always
+
+  # Backend API Server
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stockpulse-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/stockpulse
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=production_secret_key_docker_deploy
+      - CORS_ALLOWED_ORIGINS=http://localhost:8080,http://localhost:5173
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - stockpulse-network
+    restart: always
+
+  # Frontend Nginx Server
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: stockpulse-frontend
+    ports:
+      - "8080:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000
+    depends_on:
+      - backend
+    networks:
+      - stockpulse-network
+    restart: always
+
+networks:
+  stockpulse-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
